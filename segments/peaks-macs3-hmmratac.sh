@@ -232,7 +232,10 @@ echo "${sample},${num_peaks},${frip}" >> "$summary_csv"
 sleep 5
 
 # combine all sample summaries
-cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+(
+	flock -x 200
+	cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+) 200>"${proj_dir}/summary.${segment_name}.csv.lock"
 
 
 #########################

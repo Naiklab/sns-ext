@@ -38,6 +38,10 @@ if [ ! -s "$fastq_R1" ] ; then
 	exit 1
 fi
 
+# paths and environment
+code_dir=$(dirname $(dirname "$script_path"))
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
 
 #########################
 
@@ -228,7 +232,10 @@ echo "${sample},${reads_input},${reads_surviving},${reads_surviving_pct}" >> "$s
 sleep 5
 
 # combine all sample summaries
-cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+(
+	flock -x 200
+	cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+) 200>"${proj_dir}/summary.${segment_name}.csv.lock"
 
 
 #########################

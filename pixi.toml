@@ -54,6 +54,23 @@ rsem = "*"
 
 # Variant calling (GATK alternatives via conda)
 gatk4 = "*"
+lofreq = "*"
+# strelka is python 2.7-only and makes the env unsolvable; removed to keep the pipeline
+# on python 3. Used by segments/snvs-strelka.sh + routes/wes-pairs-snv.sh — use the
+# mutect2/lofreq SNV paths instead. Re-add only via an isolated py2.7 environment.
+# strelka = "*"
+
+# Species identification
+centrifuge = "*"
+
+# Nucleosome calling
+# nucleoatac is python 2.7-only and cannot coexist with this python 3.11 env, so it makes
+# the whole environment unsolvable. Needs its own isolated py2.7 pixi feature/env before
+# re-enabling. Used by segments/nucleosomes-nucleoatac.sh (currently not installed anyway).
+# nucleoatac = "*"
+
+# CNV calling
+control-freec = "*"
 
 # R environment
 # Keeping R 4.4.x for now - many Bioconductor packages not yet available for R 4.5 in conda
@@ -76,6 +93,7 @@ bioconductor-diffbind = "*"
 # rtracklayer and TxDb packages pinned to R 4.4-compatible versions
 bioconductor-rtracklayer = ">=1.66.0,<1.67"
 "bioconductor-txdb.hsapiens.ucsc.hg38.knownGene" = "*"
+"bioconductor-txdb.mmusculus.ucsc.mm39.knownGene" = "*"
 "bioconductor-txdb.mmusculus.ucsc.mm10.knownGene" = "*"
 
 # R CRAN packages
@@ -101,6 +119,9 @@ r-biocmanager = "*"
 
 # Additional R packages that might need conda-forge
 r-ashr = "*"
+r-sessioninfo = "*"
+# batchtma is CRAN-only (no conda-forge/bioconda build), so it cannot be resolved here.
+# Install it into the R library manually: install.packages("batchtma"). Used by scripts/bulk-atac-script.R.
 
 # Utilities
 imagemagick = "*"

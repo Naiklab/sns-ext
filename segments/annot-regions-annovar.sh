@@ -98,7 +98,8 @@ fi
 # ANNOVAR genome-specific settings
 
 # ANNOVAR directory
-annovar_path="/gpfs/data/igorlab/software/annovar/annovar-200607"
+module load annovar/2019Oct24
+annovar_path="/hpc/packages/minerva-common/annovar/2019Oct24/annovar"
 annovar_db_path="/hpc/packages/minerva-common/annovar/2019Oct24/annovar/humandb"
 
 genome_build=$(basename "$genome_dir")
@@ -121,6 +122,11 @@ elif [[ "$genome_build" == "hg38" ]] ; then
 	annovar_keep_cols="1,7-10"
 elif [[ "$genome_build" == "mm10" ]] ; then
 	annovar_buildver="mm10"
+	annovar_protocol="cytoBand,refGene"
+	annovar_operation="r,g"
+	annovar_keep_cols="1,7-10"
+elif [[ "$genome_build" == "mm39" ]] ; then
+	annovar_buildver="mm39"
 	annovar_protocol="cytoBand,refGene"
 	annovar_operation="r,g"
 	annovar_keep_cols="1,7-10"

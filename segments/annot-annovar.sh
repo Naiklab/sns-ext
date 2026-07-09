@@ -118,7 +118,8 @@ fi
 # ANNOVAR genome-specific settings
 
 # ANNOVAR directory
-annovar_path="/gpfs/data/igorlab/software/annovar/annovar-170716"
+module load annovar/2019Oct24
+annovar_path="/hpc/packages/minerva-common/annovar/2019Oct24/annovar"
 annovar_db_path="/hpc/packages/minerva-common/annovar/2019Oct24/annovar/humandb"
 
 # genome build (used to define settings and as table_annovar.pl parameter)
@@ -142,10 +143,18 @@ elif [[ "$genome_build" == "hg38" ]] ; then
 	annovar_argument="'--splicing_threshold 10',,,,,,,,,"
 	annovar_cols_grep="^Ref|^Alt|refGene|avsnp|gnomad40_exome_AF$|gnomad40_genome_AF$|Kaviar_AF|cosmic|InterVar|CLNSIG|REVEL|CADD|fathmm"
 elif [[ "$genome_build" == "mm10" ]] ; then
-	annovar_protocol="refGene,snp142,snp142Common"
-	annovar_operation="g,f,f"
-	annovar_argument="'--splicing_threshold 10',,"
-	annovar_cols_grep="^Ref|^Alt|refGene|snp"
+	# refGene only, to match mm39; snp142/snp142Common dbSNP tracks are available for mm10
+	# but are not downloaded in this ANNOVAR install (see reference notes)
+	annovar_protocol="refGene"
+	annovar_operation="g"
+	annovar_argument="'--splicing_threshold 10'"
+	annovar_cols_grep="^Ref|^Alt|refGene"
+elif [[ "$genome_build" == "mm39" ]] ; then
+	# ANNOVAR provides refGene for mm39; the snp142 dbSNP tracks are mm10-only and have no mm39 equivalent
+	annovar_protocol="refGene"
+	annovar_operation="g"
+	annovar_argument="'--splicing_threshold 10'"
+	annovar_cols_grep="^Ref|^Alt|refGene"
 elif [[ "$genome_build" == "dm3" ]] ; then
 	annovar_protocol="refGene,ensGene"
 	annovar_operation="g,g"
@@ -385,7 +394,10 @@ echo "${sample_clean},${total_muts},${coding_muts},${nonsyn_muts}" >> "$summary_
 sleep 5
 
 # combine all sample summaries
-cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+(
+	flock -x 200
+	cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+) 200>"${proj_dir}/summary.${segment_name}.csv.lock"
 
 
 #########################

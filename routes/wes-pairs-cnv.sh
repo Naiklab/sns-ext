@@ -26,7 +26,9 @@ sample_n=$3
 
 # paths
 code_dir=$(dirname $(dirname "$script_path"))
-sbatch_dir="${proj_dir}/logs-sbatch"
+
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
 
 # display settings
 echo
@@ -36,7 +38,7 @@ echo " * normal sample: $sample_n "
 echo " * code_dir: $code_dir "
 echo
 
-# specify maximum runtime for sbatch job
+# specify maximum runtime for bsub job
 # SBATCHTIME=24:00:00
 
 

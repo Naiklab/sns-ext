@@ -42,6 +42,7 @@ required_packages <- c(
   "ChIPseeker",
   "rtracklayer",
   "TxDb.Hsapiens.UCSC.hg38.knownGene",
+  "TxDb.Mmusculus.UCSC.mm39.knownGene",
   "TxDb.Mmusculus.UCSC.mm10.knownGene",
   
   # CRAN packages

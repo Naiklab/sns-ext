@@ -22,6 +22,10 @@ fi
 proj_dir=$(readlink -f $1)
 sample=$2
 
+# paths and environment
+code_dir=$(dirname $(dirname "$script_path"))
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
 # check if input exists
 if [ ! -d "$proj_dir" ] || [ ! -n "$proj_dir" ] ; then
 	echo -e "\n $script_name ERROR: PROJ DIR $proj_dir DOES NOT EXIST \n" >&2
@@ -175,7 +179,10 @@ echo "${sample},${reads_R1},${reads_R2}" >> "$summary_csv"
 sleep 5
 
 # combine all sample summaries
-cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+(
+	flock -x 200
+	cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+) 200>"${proj_dir}/summary.${segment_name}.csv.lock"
 
 
 #########################

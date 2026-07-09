@@ -24,7 +24,7 @@ gse_fgsea = function(stats_df, gene_col, rank_col, species, title = "", pos_labe
   # if genome build was specified, convert to msigdbr-compatible species name
   if (species %in% c("hg19", "hg38")) {
     species = "Homo sapiens"
-  } else if (species %in% c("mm9", "mm10")) {
+  } else if (species %in% c("mm9", "mm10", "mm39")) {
     species = "Mus musculus"
   } else if (species %in% c("rn6")) {
     species = "Rattus norvegicus"

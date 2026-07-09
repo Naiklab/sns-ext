@@ -41,6 +41,10 @@ if [ ! -s "$fastq_R1" ] ; then
 fi
 
 code_dir=$(dirname "$(dirname "${BASH_SOURCE[0]}")")
+
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
 rsem_genome=$(bash ${code_dir}/scripts/get-set-setting.sh "${proj_dir}/settings.txt" REF-RSEM);
 
 if [ ! -s "${rsem_genome}.transcripts.fa" ] ; then
@@ -207,7 +211,10 @@ ${map_pct},${map_unique_pct},${map_multi_pct}" >> "$summary_csv"
 sleep 30
 
 # combine all sample summaries
-cat ${summary_dir}/*.rsem.${strand}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.rsem.${strand}.csv"
+(
+	flock -x 200
+	cat ${summary_dir}/*.rsem.${strand}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.rsem.${strand}.csv"
+) 200>"${proj_dir}/summary.rsem.${strand}.csv.lock"
 
 
 #########################
