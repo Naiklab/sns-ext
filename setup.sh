@@ -185,24 +185,47 @@ chmod -R 755 "$SNS_DIR"
 echo "  Done."
 echo ""
 
-# ── Install annotation packages via BiocManager ───────────────────────────────
+# ── Install Bioconductor annotation data packages ─────────────────────────────
 
-# These Bioconductor annotation packages (large SQLite databases) are not reliably
-# installed by pixi's post-link scripts on Lustre/network filesystems. BiocManager
-# installs them directly into the pixi R library as a reliable alternative.
-echo "--- Installing Bioconductor annotation packages ---"
-pixi_r_lib="${SNS_DIR}/.pixi/envs/default/lib/R/library"
-pixi run --manifest-path "${SNS_DIR}/pixi.toml" Rscript --vanilla -e "
-  pixi_lib <- '${pixi_r_lib}'
-  pkgs <- c('org.Mm.eg.db', 'TxDb.Hsapiens.UCSC.hg38.knownGene', 'TxDb.Mmusculus.UCSC.mm39.knownGene')
-  missing <- pkgs[!sapply(pkgs, requireNamespace, quietly = TRUE)]
-  if (length(missing) > 0) {
-    message('Installing: ', paste(missing, collapse = ', '))
-    BiocManager::install(missing, lib = pixi_lib, update = FALSE, ask = FALSE, force = TRUE)
-  } else {
-    message('All annotation packages already installed.')
-  }
-" 2>&1
+# Bioconductor annotation/data packages (GenomeInfoDbData, TxDb.*, org.*) are delivered
+# by bioconda as "data packages": a post-link script (installBiocDataPackage.sh) downloads
+# a tarball and R CMD INSTALLs it into the R library at link time. On Minerva this silently
+# fails during `pixi install`:
+#   - the helper stages into "$PREFIX/share", but $PREFIX is unset outside pixi's own
+#     installer, so it falls back to /share and hits "permission denied"; and
+#   - the download is a network round-trip that can flake behind the compute-node proxy.
+# When GenomeInfoDbData (a hard dependency of every TxDb) fails this way, all TxDb installs
+# cascade-fail and the packages end up silently absent from the R library.
+#
+# Repair it deterministically: re-run each vendor post-link script with PREFIX pointed at the
+# env, GenomeInfoDbData FIRST (dependency order), for any package still missing. The helper
+# re-downloads and self-cleans, so this is idempotent and safe to re-run.
+echo "--- Installing Bioconductor annotation data packages ---"
+pixi_env="${SNS_DIR}/.pixi/envs/default"
+pixi_r_lib="${pixi_env}/lib/R/library"
+
+# conda data-package name  ->  R library directory it should create (keep in dependency order)
+bioc_data_pkgs=(
+    "genomeinfodbdata:GenomeInfoDbData"
+    "org.mm.eg.db:org.Mm.eg.db"
+    "txdb.hsapiens.ucsc.hg38.knowngene:TxDb.Hsapiens.UCSC.hg38.knownGene"
+    "txdb.mmusculus.ucsc.mm10.knowngene:TxDb.Mmusculus.UCSC.mm10.knownGene"
+    "txdb.mmusculus.ucsc.mm39.knowngene:TxDb.Mmusculus.UCSC.mm39.knownGene"
+)
+for entry in "${bioc_data_pkgs[@]}"; do
+    conda_pkg="${entry%%:*}"
+    r_dir="${entry##*:}"
+    [[ -d "${pixi_r_lib}/${r_dir}" ]] && continue
+    postlink=$(ls "${pixi_env}"/bin/.bioconductor-"${conda_pkg}"-post-link.sh 2>/dev/null | head -1)
+    if [[ -z "$postlink" ]]; then
+        echo "  ${r_dir}: no post-link script in env (skipping)."
+        continue
+    fi
+    echo "  Installing ${r_dir} ..."
+    pixi run --manifest-path "${SNS_DIR}/pixi.toml" \
+        bash -c "export PREFIX='${pixi_env}'; bash '${postlink}'" \
+        || echo "  WARNING: ${r_dir} install failed — see output above (needs internet + proxies)."
+done
 echo ""
 
 # ── Verify environment ────────────────────────────────────────────────────────

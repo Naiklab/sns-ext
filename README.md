@@ -109,7 +109,7 @@ After setup, all pipeline commands use the `sns-ext` directory as a prefix. In t
 
    ```bash
    cd /path/to/your/analysis
-   /path/to/sns-ext/generate-settings hg38   # or mm39 for mouse
+   /path/to/sns-ext/generate-settings hg38   # or mm10 / mm39 for mouse
    ```
 
    | Genome | Description |
@@ -143,6 +143,24 @@ After setup, all pipeline commands use the `sns-ext` directory as a prefix. In t
 | `rrbs` | Reduced representation bisulfite sequencing |
 | `wes` | Whole exome sequencing |
 | `species` | Species identification and contamination screening |
+
+## Current Limitations
+
+A few segments are not fully functional in the current Minerva environment. They do
+not affect the RNA-seq, ChIP-seq, ATAC-seq, or bisulfite routes.
+
+- **Mouse variant calling (WES/SNV on `mm10`/`mm39`) is not currently supported.**
+  The ANNOVAR mouse annotation databases and the GATK known-sites VCFs (MGP indels +
+  dbSNP) are not present on the system, so the annotation (`annot-annovar`,
+  `annot-regions-annovar`) and base-recalibration (`bam-ra-rc-gatk`) steps will fail
+  for mouse. These reference files must be downloaded before mouse WES/SNV can run.
+  Human (`hg38`) variant calling is unaffected.
+- **The `strelka` and `nucleoatac` segments are disabled by design.** Both are
+  Python 2.7-only and cannot coexist with the pipeline's Python 3.11 pixi environment,
+  so they are excluded from `pixi.toml`. This means the Strelka SNV caller (part of the
+  `wes-pairs-snv` tumor/normal step) and NucleoATAC nucleosome calling are non-functional
+  until packaged in a separate Python 2.7 environment. Mutect2 remains available for SNV
+  calling.
 
 ## Directory Structure
 
