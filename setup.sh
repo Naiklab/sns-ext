@@ -194,7 +194,7 @@ echo "--- Installing Bioconductor annotation packages ---"
 pixi_r_lib="${SNS_DIR}/.pixi/envs/default/lib/R/library"
 pixi run --manifest-path "${SNS_DIR}/pixi.toml" Rscript --vanilla -e "
   pixi_lib <- '${pixi_r_lib}'
-  pkgs <- c('org.Mm.eg.db', 'TxDb.Hsapiens.UCSC.hg38.knownGene', 'TxDb.Mmusculus.UCSC.mm10.knownGene')
+  pkgs <- c('org.Mm.eg.db', 'TxDb.Hsapiens.UCSC.hg38.knownGene', 'TxDb.Mmusculus.UCSC.mm39.knownGene')
   missing <- pkgs[!sapply(pkgs, requireNamespace, quietly = TRUE)]
   if (length(missing) > 0) {
     message('Installing: ', paste(missing, collapse = ', '))
@@ -217,7 +217,7 @@ if bash "${SNS_DIR}/test-pixi-env.sh"; then
     echo ""
     echo "  To run the pipeline:"
     echo "    cd /path/to/your/project"
-    echo "    ${SNS_DIR}/generate-settings hg38   # or mm10"
+    echo "    ${SNS_DIR}/generate-settings hg38   # or mm39"
     echo "    ${SNS_DIR}/gather-fastqs /path/to/fastqs"
     echo "    ${SNS_DIR}/run rna-star"
     echo ""

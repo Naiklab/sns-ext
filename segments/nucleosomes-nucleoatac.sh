@@ -40,6 +40,9 @@ fi
 
 code_dir=$(dirname "$(dirname "${BASH_SOURCE[0]}")")
 
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
 genome_dir=$(bash ${code_dir}/scripts/get-set-setting.sh "${proj_dir}/settings.txt" GENOME-DIR);
 
 if [ ! -d "$genome_dir" ] ; then
@@ -334,7 +337,10 @@ echo "${sample},${nucleosomes_occ_num},${nucleosomes_nuc_num},${nucleosomes_comb
 sleep 30
 
 # combine all sample summaries
-cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+(
+	flock -x 200
+	cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+) 200>"${proj_dir}/summary.${segment_name}.csv.lock"
 
 
 #########################

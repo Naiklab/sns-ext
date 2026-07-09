@@ -109,13 +109,14 @@ After setup, all pipeline commands use the `sns-ext` directory as a prefix. In t
 
    ```bash
    cd /path/to/your/analysis
-   /path/to/sns-ext/generate-settings hg38   # or mm10 for mouse
+   /path/to/sns-ext/generate-settings hg38   # or mm39 for mouse
    ```
 
    | Genome | Description |
    |--------|-------------|
    | `hg38` | Human genome (GRCh38) |
-   | `mm10` | Mouse genome (GRCm39) |
+   | `mm10` | Mouse genome (GRCm38) |
+   | `mm39` | Mouse genome (GRCm39) |
 
 2. **Gather FASTQ files**:
 

@@ -121,13 +121,9 @@ echo "blacklist: $blacklist"
 
 macs_genome="${genome_build:0:2}"
 
-# fix if hgXX
+# MACS uses "hs" for human and "mm" for mouse
 if [ "$macs_genome" == "hg" ] ; then
 	macs_genome="hs"
-fi
-
-if [ "$macs_genome" == "mm10" ] ; then
-	macs_genome="mm"
 fi
 
 # adjust for control sample
@@ -375,7 +371,10 @@ echo "${sample},${num_peaks_filtered},${frip}" >> "$summary_csv"
 sleep 5
 
 # combine all sample summaries
-cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+(
+	flock -x 200
+	cat ${summary_dir}/*.${segment_name}.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.${segment_name}.csv"
+) 200>"${proj_dir}/summary.${segment_name}.csv.lock"
 
 
 #########################

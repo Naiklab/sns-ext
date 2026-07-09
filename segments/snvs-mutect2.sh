@@ -293,7 +293,10 @@ if [ -n "$pileup_variants" ] ; then
 	echo "${contamination_header}" > "$contamination_csv"
 	echo "${sample},${contamination_score}" >> "$contamination_csv"
 	sleep 5
-	cat ${summary_dir}/*.VCF-Mutect2-contamination.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.VCF-Mutect2-contamination.csv"
+	(
+		flock -x 200
+		cat ${summary_dir}/*.VCF-Mutect2-contamination.csv | LC_ALL=C sort -t ',' -k1,1 | uniq > "${proj_dir}/summary.VCF-Mutect2-contamination.csv"
+	) 200>"${proj_dir}/summary.VCF-Mutect2-contamination.csv.lock"
 
 fi
 

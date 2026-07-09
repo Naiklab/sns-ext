@@ -9,13 +9,14 @@ if (length(pixi_lib) > 0) {
 }
 
 # Needed for preinstalling R packages.
-#BiocManager::install(c("DiffBind","TxDb.Hsapiens.UCSC.hg38.knownGene","org.Hs.eg.db","TxDb.Mmusculus.UCSC.mm10.knownGene","org.Mm.eg.db","ChIPpeakAnno","tidyverse","enrichR","batchtma"),)
+#BiocManager::install(c("DiffBind","TxDb.Hsapiens.UCSC.hg38.knownGene","org.Hs.eg.db","TxDb.Mmusculus.UCSC.mm39.knownGene","org.Mm.eg.db","ChIPpeakAnno","tidyverse","enrichR","batchtma"),)
 
 library(DiffBind) # Differential peaks 
 library(TxDb.Hsapiens.UCSC.hg38.knownGene) # For Human 
 library(org.Hs.eg.db)
 
-library(TxDb.Mmusculus.UCSC.mm10.knownGene) # For Mouse
+library(TxDb.Mmusculus.UCSC.mm10.knownGene) # For Mouse (mm10 / GRCm38)
+library(TxDb.Mmusculus.UCSC.mm39.knownGene) # For Mouse (mm39 / GRCm39)
 library(org.Mm.eg.db)
 
 library(ChIPpeakAnno)
@@ -76,8 +77,12 @@ if (genome_build=="hg38"){
   txdb <- TxDb.Mmusculus.UCSC.mm10.knownGene:::TxDb.Mmusculus.UCSC.mm10.knownGene
   annoData <- toGRanges(txdb, feature="gene")
   set_annoDB ="org.Mm.eg.db"
+} else if (genome_build=="mm39"){
+  txdb <- TxDb.Mmusculus.UCSC.mm39.knownGene:::TxDb.Mmusculus.UCSC.mm39.knownGene
+  annoData <- toGRanges(txdb, feature="gene")
+  set_annoDB ="org.Mm.eg.db"
 } else {
-    print("Incorrect genome build or missing genome build. Please choose between: hg38 or mm10")
+    print("Incorrect genome build or missing genome build. Please choose between: hg38, mm10, or mm39")
 }
 
 # Import and convert the ATAC data for DiffBind (using sample sheet) 

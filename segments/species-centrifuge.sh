@@ -41,6 +41,10 @@ if [ ! -s "$fastq" ] ; then
 fi
 
 code_dir=$(dirname $(dirname "$script_path"))
+
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
 centrifuge_index=$(bash "${code_dir}/scripts/get-set-setting.sh" "${proj_dir}/settings.txt" REF-CENTRIFUGE)
 
 if [ ! -s "${centrifuge_index}.1.cf" ] ; then

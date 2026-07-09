@@ -23,16 +23,22 @@ proj_dir=$(readlink -f "$1")
 sample=$2
 
 # additional settings
-threads=$NSLOTS
 code_dir=$(dirname "$(dirname "${BASH_SOURCE[0]}")")
 qsub_dir="${proj_dir}/logs-qsub"
+
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
+# reserve a thread for overhead
+threads=$LSB_DJOB_NUMPROC
+threads=$(( threads - 1 ))
 
 # display settings
 echo " * proj_dir: $proj_dir "
 echo " * sample: $sample "
 echo " * code_dir: $code_dir "
-echo " * qsub_dir: $qsub_dir "
-echo " * threads: $threads "
+echo " * bsub threads: $LSB_DJOB_NUMPROC "
+echo " * command threads: $threads "
 
 
 #########################

@@ -33,7 +33,7 @@ code_dir=$(dirname $(dirname "$script_path"))
 eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
 
 # reserve a thread for overhead
-threads=6
+threads=$LSB_DJOB_NUMPROC
 threads=$(( threads - 1 ))
 
 # specify maximum runtime for bsub job
@@ -45,7 +45,7 @@ echo
 echo " * proj_dir: $proj_dir "
 echo " * sample: $sample "
 echo " * code_dir: $code_dir "
-echo " * bsubthreads: $threads "
+echo " * bsub threads: $LSB_DJOB_NUMPROC "
 echo " * command threads: $threads "
 echo " * alloc_account: $account_name "
 echo " * alloc_time: $alloc_time "

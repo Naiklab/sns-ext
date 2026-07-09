@@ -26,8 +26,11 @@ sample=$2
 # paths
 code_dir=$(dirname $(dirname "$script_path"))
 
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
 # reserve a thread for overhead
-threads=$SLURM_CPUS_PER_TASK
+threads=$LSB_DJOB_NUMPROC
 threads=$(( threads - 1 ))
 
 # display settings
@@ -35,11 +38,11 @@ echo
 echo " * proj_dir: $proj_dir "
 echo " * sample: $sample "
 echo " * code_dir: $code_dir "
-echo " * slurm threads: $SLURM_CPUS_PER_TASK "
+echo " * bsub threads: $LSB_DJOB_NUMPROC "
 echo " * command threads: $threads "
 echo
 
-# specify maximum runtime for sbatch job
+# specify maximum runtime for bsub job
 # SBATCHTIME=24:00:00
 
 
@@ -107,12 +110,12 @@ fi
 # generate BigWig (deeptools)
 segment_bw_deeptools="bigwig-deeptools"
 bash_cmd="bash ${code_dir}/segments/${segment_bw_deeptools}.sh $proj_dir $sample 4 $bam_dd"
-sbatch_perf="--nodes=1 --ntasks=1 --cpus-per-task=5 --mem=25G"
-sbatch_mail="--mail-user=${USER}@nyulangone.org --mail-type=FAIL,REQUEUE"
-sbatch_name="--job-name=sns.${segment_bw_deeptools}.${sample}"
-sbatch_cmd="sbatch --time=8:00:00 ${sbatch_name} ${sbatch_perf} ${sbatch_mail} --export=NONE --wrap='${bash_cmd}'"
-echo "CMD: $sbatch_cmd"
-(eval $sbatch_cmd)
+bsub_perf="-W 8:00 -R rusage[mem=5000] -R span[hosts=1] -P acc_naiklab -n 5 -q premium"
+bsub_mail="-u ${USER}@mssm.edu"
+bsub_name="-J sns.${segment_bw_deeptools}.${sample}"
+bsub_cmd="bsub ${bsub_perf} ${bsub_name} ${bsub_mail} -o %J.out -e %J.err -L /bin/bash '${bash_cmd}'"
+echo "CMD: $bsub_cmd"
+(eval $bsub_cmd)
 
 # set peak type for peak calling (should be manually adjusted to the proper value)
 bash "${code_dir}/scripts/get-set-setting.sh" "${proj_dir}/settings.txt" EXP-PEAKS-TYPE unknown

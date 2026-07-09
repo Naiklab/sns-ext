@@ -26,8 +26,11 @@ sample=$2
 # paths
 code_dir=$(dirname $(dirname "$script_path"))
 
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
+
 # reserve a thread for overhead
-threads=$SLURM_CPUS_PER_TASK
+threads=$LSB_DJOB_NUMPROC
 threads=$(( threads - 1 ))
 
 # display settings
@@ -35,11 +38,11 @@ echo
 echo " * proj_dir: $proj_dir "
 echo " * sample: $sample "
 echo " * code_dir: $code_dir "
-echo " * slurm threads: $SLURM_CPUS_PER_TASK "
+echo " * bsub threads: $LSB_DJOB_NUMPROC "
 echo " * command threads: $threads "
 echo
 
-# specify maximum runtime for sbatch job
+# specify maximum runtime for bsub job
 # SBATCHTIME=72:00:00
 
 

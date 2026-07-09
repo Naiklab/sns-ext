@@ -9,7 +9,7 @@ my $HELP = <<HELP;
   Generate the initial settings.txt file for a specified genome.
 
   usage: generate-settings genome
-  * genome = name (hg19, mm10, etc.) or exact dir (contains genome.fa and genes.gtf)
+  * genome = name (hg38, mm10, mm39) or exact dir (contains genome.fa and genes.gtf)
 
 HELP
 
@@ -70,20 +70,36 @@ sub main {
 		$genome_build="REF-GENOMEBUILD|hg38";
 	}
 	elsif ($genome_arg eq "mm10") {
-		# use genome name if provided
-		$genome_dir_setting = "GENOME-DIR|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Genome-fasta/M_musculus/GRCm39/current/";	
-		$settings_fasta = "REF-FASTA|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Genome-fasta/M_musculus/GRCm39/current/Mus_musculus.GRCm39.dna.primary_assembly.fa";
-		$settings_gtf="REF-GTF|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Annotation/Gencode/Mouse/GRCm39/current/gencode.vM29.primary_assembly.annotation.gtf";
+		# GRCm38 (Ensembl) / mm10 (UCSC)
+		$genome_dir_setting = "GENOME-DIR|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Genome-fasta/M_musculus/GRCm38/current/";
+		$settings_fasta = "REF-FASTA|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Genome-fasta/M_musculus/GRCm38/current/Mus_musculus.GRCm38.dna.primary_assembly.fa";
+		$settings_gtf="REF-GTF|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Annotation/Gencode/Mouse/GRCm38/current/gencode.vM23.primary_assembly.annotation.gtf";
 		$fastq_screen="REF-FASTQSCREEN|/sc/arion/projects/naiklab/ikjot/reference_files/fastq_screen.conf";
-		$ref_star="REF-STAR|/sc/arion/projects/naiklab/ikjot/reference_files/STAR-mouse-2.7.11b";
+		$ref_star="REF-STAR|/sc/arion/projects/naiklab/ikjot/reference_files/STAR-mouse-mm10-2.7.11b";
 		$ref_salmon="REF-SALMON|/sc/arion/projects/naiklab/ikjot/reference_files/salmon-mm10-index";
-		$strand="EXP-STRAND|unstr"; # Set to unstr by default
+		$strand="EXP-STRAND|unstr";
 		$flat="REF-REFFLAT|/sc/arion/projects/naiklab/ikjot/reference_files/mm10/refFlat.no_chr.txt.gz";
 		$interval_list="REF-RRNAINTERVALLIST|/sc/arion/projects/naiklab/ikjot/reference_files/mm10/mm10_rRNA.primary.list";
 		$bowtie2="REF-BOWTIE2|/sc/arion/projects/naiklab/ikjot/reference_files/bowtie2_mm10_index/mouse_bowtie2_index";
 		$blacklist="REF-BLACKLIST|/sc/arion/projects/naiklab/ikjot/reference_files/blacklist_files/mm10.blacklist.bed";
 		$chrom_sizes="REF-CHROMSIZES|/sc/arion/projects/naiklab/ikjot/reference_files/Chrom_sizes/mm10.chrom_sizes_ensembl.txt";
 		$genome_build="REF-GENOMEBUILD|mm10";
+	}
+	elsif ($genome_arg eq "mm39") {
+		# GRCm39 (Ensembl) / mm39 (UCSC)
+		$genome_dir_setting = "GENOME-DIR|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Genome-fasta/M_musculus/GRCm39/current/";
+		$settings_fasta = "REF-FASTA|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Genome-fasta/M_musculus/GRCm39/current/Mus_musculus.GRCm39.dna.primary_assembly.fa";
+		$settings_gtf="REF-GTF|/sc/arion/projects/data-ark/Public_Unrestricted/reference_genome/Annotation/Gencode/Mouse/GRCm39/current/gencode.vM29.primary_assembly.annotation.gtf";
+		$fastq_screen="REF-FASTQSCREEN|/sc/arion/projects/naiklab/ikjot/reference_files/fastq_screen.conf";
+		$ref_star="REF-STAR|/sc/arion/projects/naiklab/ikjot/reference_files/STAR-mouse-2.7.11b";
+		$ref_salmon="REF-SALMON|/sc/arion/projects/naiklab/ikjot/reference_files/salmon-mm39-index";
+		$strand="EXP-STRAND|unstr";
+		$flat="REF-REFFLAT|/sc/arion/projects/naiklab/ikjot/reference_files/mm39/refFlat.no_chr.txt.gz";
+		$interval_list="REF-RRNAINTERVALLIST|/sc/arion/projects/naiklab/ikjot/reference_files/mm39/mm39_rRNA.primary.list";
+		$bowtie2="REF-BOWTIE2|/sc/arion/projects/naiklab/ikjot/reference_files/bowtie2_mm39_index/mouse_mm39_bowtie2_index";
+		$blacklist="REF-BLACKLIST|/sc/arion/projects/naiklab/ikjot/reference_files/blacklist_files/mm39.blacklist.bed";
+		$chrom_sizes="REF-CHROMSIZES|/sc/arion/projects/naiklab/ikjot/reference_files/Chrom_sizes/mm39.chrom_sizes_ensembl.txt";
+		$genome_build="REF-GENOMEBUILD|mm39";
 	}
 	else {
 		die "\n\n ERROR: GENOME $genome_arg NOT FOUND \n\n";

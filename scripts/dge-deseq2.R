@@ -286,7 +286,7 @@ message(" ========== differential expression ========== ")
 genesets_tbl = NULL
 msigdb_species = switch(genome_build,
   hg19 = "Homo sapiens", hg38 = "Homo sapiens",
-  mm9  = "Mus musculus",  mm10 = "Mus musculus",
+  mm9  = "Mus musculus",  mm10 = "Mus musculus",  mm39 = "Mus musculus",
   rn6  = "Rattus norvegicus",
   NULL
 )

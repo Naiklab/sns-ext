@@ -104,6 +104,7 @@ if (failed_installs > 0) {
   cat("\n📝 Manual installation suggestions for failed packages:\n")
   cat("For TxDb packages, try:\n")
   cat("  BiocManager::install('TxDb.Hsapiens.UCSC.hg38.knownGene')\n")
+  cat("  BiocManager::install('TxDb.Mmusculus.UCSC.mm39.knownGene')\n")
   cat("  BiocManager::install('TxDb.Mmusculus.UCSC.mm10.knownGene')\n")
   cat("\nFor org.db packages, try:\n")
   cat("  BiocManager::install('org.Hs.eg.db')\n")

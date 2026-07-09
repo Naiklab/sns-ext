@@ -153,7 +153,7 @@ sub run_samples {
 	}
 
 	my $num_samples = @unique_samples;
-	my $threads = "9";
+	my $threads = "8";
 
 	# process each sample
 	my $current_sample = 1;

@@ -27,7 +27,9 @@ sample_clean="${sample_t}-${sample_n}"
 
 # paths
 code_dir=$(dirname $(dirname "$script_path"))
-sbatch_dir="${proj_dir}/logs-sbatch"
+
+# activate pixi environment for access to bioinformatics tools
+eval "$(pixi shell-hook --manifest-path ${code_dir}/pixi.toml)"
 
 # display settings
 echo
@@ -37,7 +39,7 @@ echo " * normal sample: $sample_n "
 echo " * code_dir: $code_dir "
 echo
 
-# specify maximum runtime for sbatch job
+# specify maximum runtime for bsub job
 # SBATCHTIME=0:05:00
 
 
@@ -72,31 +74,29 @@ fi
 
 # segments
 
-# common sbatch settings
-sbatch_perf="--nodes=1 --ntasks=1 --cpus-per-task=5 --mem-per-cpu=8G"
-sbatch_mail="--mail-user=${USER}@nyulangone.org --mail-type=FAIL,REQUEUE"
+# common bsub settings (72h, 5 CPUs, 8G/slot = 40G total; sufficient for WES, may need more for WGS)
+bsub_perf="-W 72:00 -R rusage[mem=8000] -R span[hosts=1] -R himem -P acc_naiklab -n 5 -q premium"
+bsub_mail="-u ${USER}@mssm.edu"
 
 sleep 5
 
 # Mutect2
-# 48 hours limit was sufficient for WES, but may not be for WGS
 segment_mutect2="snvs-mutect2"
 bash_cmd="bash ${code_dir}/segments/${segment_mutect2}.sh $proj_dir $sample_t $bam_t $sample_n $bam_n 4"
-sbatch_name="--job-name=sns.${segment_mutect2}.${sample_clean}"
-sbatch_cmd="sbatch --time=72:00:00 ${sbatch_name} ${sbatch_perf} ${sbatch_mail} --export=NONE --wrap='${bash_cmd}'"
-echo "CMD: $sbatch_cmd"
-(eval $sbatch_cmd)
+bsub_name="-J sns.${segment_mutect2}.${sample_clean}"
+bsub_cmd="bsub ${bsub_perf} ${bsub_name} ${bsub_mail} -o %J.out -e %J.err -L /bin/bash '${bash_cmd}'"
+echo "CMD: $bsub_cmd"
+(eval $bsub_cmd)
 
 sleep 5
 
 # Strelka
-# 24 hours limit was sufficient for WES, but may not be for WGS
 segment_strelka="snvs-strelka"
 bash_cmd="bash ${code_dir}/segments/${segment_strelka}.sh $proj_dir $sample_t $bam_t $sample_n $bam_n 4"
-sbatch_name="--job-name=sns.${segment_strelka}.${sample_clean}"
-sbatch_cmd="sbatch --time=72:00:00 ${sbatch_name} ${sbatch_perf} ${sbatch_mail} --export=NONE --wrap='${bash_cmd}'"
-echo "CMD: $sbatch_cmd"
-(eval $sbatch_cmd)
+bsub_name="-J sns.${segment_strelka}.${sample_clean}"
+bsub_cmd="bsub ${bsub_perf} ${bsub_name} ${bsub_mail} -o %J.out -e %J.err -L /bin/bash '${bash_cmd}'"
+echo "CMD: $bsub_cmd"
+(eval $bsub_cmd)
 
 
 #########################
