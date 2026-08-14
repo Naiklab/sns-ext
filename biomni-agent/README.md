@@ -31,12 +31,15 @@ cd biomni-agent && pixi install
 ```
 
 No API key setup is required up front: if no key is found when you run the
-report script, it will prompt you for your Anthropic API key (input hidden)
-and offer to save it to `biomni-agent/.env` (gitignored, `chmod 600`) so you
-are only asked once. You can also set it yourself ahead of time:
+report script, it will ask which provider you want to use — Anthropic (Claude)
+or OpenAI — prompt for that provider's API key (input hidden), and offer to
+save it to `biomni-agent/.env` (gitignored, `chmod 600`) so you are only asked
+once. When only an OpenAI key is available, the report defaults to an OpenAI
+model automatically (override with `--llm`). You can also set a key yourself
+ahead of time:
 
 ```bash
-export ANTHROPIC_API_KEY=...   # or put it in biomni-agent/.env
+export ANTHROPIC_API_KEY=...   # or OPENAI_API_KEY=..., or put it in biomni-agent/.env
 ```
 
 ## Usage
