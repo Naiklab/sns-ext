@@ -144,6 +144,19 @@ After setup, all pipeline commands use the `sns-ext` directory as a prefix. In t
 | `wes` | Whole exome sequencing |
 | `species` | Species identification and contamination screening |
 
+## Optional: AI Interpretation Add-on (Biomni)
+
+The [`biomni-agent/`](biomni-agent/) directory contains an optional add-on that
+uses the [Biomni](https://github.com/snap-stanford/biomni) biomedical AI agent
+to generate interpretation reports (pathways, candidate regulators, disease
+associations, testable hypotheses) from finished pipeline outputs — currently
+DESeq2 differential expression tables from the `rna-star-groups-dge` route.
+
+It lives in its **own isolated pixi project** with a separate lockfile and
+environment: installing it does not modify the main pipeline environment, and
+the core pipeline has no dependency on it. See
+[`biomni-agent/README.md`](biomni-agent/README.md) for setup and usage.
+
 ## Current Limitations
 
 A few segments are not fully functional in the current Minerva environment. They do

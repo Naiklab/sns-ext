@@ -1,0 +1,12 @@
+# isolated pixi environment for this sub-project
+# (pixi.lock is intentionally tracked once generated, for reproducibility)
+.pixi/
+
+# Biomni data lake (~11GB, downloaded on first run)
+data/
+
+# API keys
+.env
+
+# generated reports
+*.biomni-report.md
