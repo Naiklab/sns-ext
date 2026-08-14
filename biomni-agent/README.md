@@ -30,10 +30,13 @@ module load proxies
 cd biomni-agent && pixi install
 ```
 
-Set your LLM API key (either export it or put it in `biomni-agent/.env`):
+No API key setup is required up front: if no key is found when you run the
+report script, it will prompt you for your Anthropic API key (input hidden)
+and offer to save it to `biomni-agent/.env` (gitignored, `chmod 600`) so you
+are only asked once. You can also set it yourself ahead of time:
 
 ```bash
-export ANTHROPIC_API_KEY=...
+export ANTHROPIC_API_KEY=...   # or put it in biomni-agent/.env
 ```
 
 ## Usage
