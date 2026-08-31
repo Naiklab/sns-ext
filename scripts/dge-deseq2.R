@@ -119,11 +119,30 @@ if (length(diff_samples)) stop("some samples not in counts table: ", toString(di
 # subset to samples in groups table (also sets samples to be in the same order)
 counts_table = counts_table[, rownames(groups_table)] %>% rownames_to_column(var = "gene")
 
-# remove mouse pseudo-genes (Gm* and *Rik naming conventions are mouse-specific)
+# ---- pre-filter genes not relevant to most DEG analyses ----
+# See README ("Gene pre-filtering before DEG") for rationale. Filtering acts on
+# gene symbols since the counts table is keyed by gene_name.
+genes_before = nrow(counts_table)
+
+# mitochondrially-encoded genes (mt-/MT- prefix): removed for all genomes because
+# high mito content mostly reflects RNA/tissue quality rather than biology of interest
+counts_table = counts_table %>% dplyr::filter(!grepl("^mt-", gene, ignore.case = TRUE))
+
+# mouse-specific loci: predicted/uncharacterized genes (Gm##### = Gm followed by
+# digits) and RIKEN cDNA clones (*Rik). Anchoring Gm to a digit avoids removing
+# real named genes such as Gmpr, Gmnn, Gmeb1, Gmds.
 if (genome_build %in% c("mm9", "mm10", "mm39")) {
-  counts_table = counts_table %>% dplyr::filter(!grepl("^Gm", gene) & !grepl("Rik$", gene))
+  counts_table = counts_table %>% dplyr::filter(!grepl("^Gm[0-9]", gene) & !grepl("Rik$", gene))
 }
+
+message("genes removed by pre-filter:      ", genes_before - nrow(counts_table))
 counts_table = counts_table %>% column_to_rownames(var = "gene")
+
+# drop genes with zero counts across all samples (DESeq2 vignette pre-filter);
+# these are uninformative and only add memory/compute overhead
+zero_before = nrow(counts_table)
+counts_table = counts_table[rowSums(counts_table) > 0, ]
+message("all-zero genes removed:           ", zero_before - nrow(counts_table))
 
 message("subset counts table gene num:     ", nrow(counts_table))
 message("subset counts table sample num:   ", ncol(counts_table))

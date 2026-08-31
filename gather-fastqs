@@ -2,7 +2,6 @@
 
 use strict;
 use warnings;
-use List::MoreUtils qw(uniq);
 
 my $HELP = <<HELP;
 
@@ -120,7 +119,8 @@ sub main {
 
 	# get number of unique sample names
 	my $num_files = @samples;
-	@samples = uniq(@samples);
+	my %seen;
+	@samples = grep { !$seen{$_}++ } @samples;
 	my $num_samples = @samples;
 
 	# print stats

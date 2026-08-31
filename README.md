@@ -144,6 +144,38 @@ After setup, all pipeline commands use the `sns-ext` directory as a prefix. In t
 | `wes` | Whole exome sequencing |
 | `species` | Species identification and contamination screening |
 
+## Optional: AI Interpretation Add-on (Biomni)
+
+The [`biomni-agent/`](biomni-agent/) directory contains an optional add-on that
+uses the [Biomni](https://github.com/snap-stanford/biomni) biomedical AI agent
+to generate interpretation reports (pathways, candidate regulators, disease
+associations, testable hypotheses) from finished pipeline outputs — currently
+DESeq2 differential expression tables from the `rna-star-groups-dge` route.
+
+It lives in its **own isolated pixi project** with a separate lockfile and
+environment: installing it does not modify the main pipeline environment, and
+the core pipeline has no dependency on it. See
+[`biomni-agent/README.md`](biomni-agent/README.md) for setup and usage.
+
+## Gene pre-filtering before DEG
+
+Before differential expression (`dge-deseq2.R`), the counts matrix is pre-filtered to
+drop genes that are rarely informative for downstream DEG analysis and mostly add noise
+and multiple-testing burden. Filtering acts on gene symbols:
+
+- **Mitochondrial genes** (`mt-`/`MT-` prefix) — removed for all genomes. High
+  mitochondrial content usually reflects RNA/tissue quality rather than the biology of
+  interest.
+- **Predicted/uncharacterized loci** (`Gm#####`, i.e. `Gm` followed by digits) — mouse
+  only. The digit anchor preserves real named genes such as `Gmpr`, `Gmnn`, and `Gmeb1`.
+- **RIKEN cDNA clones** (`*Rik`) — mouse only.
+
+In addition, genes with **zero counts across all samples** are dropped (per the DESeq2
+vignette) since they are uninformative and only add compute overhead.
+
+The number of genes removed at each step is reported in the pipeline log. To disable or adjust the
+filter, edit the pre-filter block in `scripts/dge-deseq2.R`.
+
 ## Current Limitations
 
 A few segments are not fully functional in the current Minerva environment. They do

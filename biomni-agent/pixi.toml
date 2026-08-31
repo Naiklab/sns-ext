@@ -1,0 +1,37 @@
+[workspace]
+name = "sns-ext-biomni"
+version = "0.1.0"
+description = "Optional Biomni AI-agent add-on for interpreting SNS-EXT results (isolated from the main pipeline environment)"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64"]
+
+[dependencies]
+python = "3.11.*"
+pip = "*"
+
+[pypi-dependencies]
+# Biomni releases on PyPI lag behind the repo; install from GitHub main
+biomni = { git = "https://github.com/snap-stanford/biomni.git" }
+# Agent runtime (mirrors biomni_env/environment.yml "basic" setup)
+langgraph = "*"
+langchain-anthropic = "*"
+langchain-openai = "*"
+langchain-ollama = "*"
+langchain-community = "*"
+# Packages the agent's generated analysis code commonly uses
+numpy = "*"
+pandas = "*"
+scipy = "*"
+statsmodels = "*"
+scikit-learn = "*"
+matplotlib = "*"
+seaborn = "*"
+networkx = "*"
+beautifulsoup4 = "*"
+lxml = "*"
+requests = "*"
+tqdm = "*"
+pyyaml = "*"
+
+[tasks]
+dge-report = "python dge-report.py"
